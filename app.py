@@ -39,19 +39,23 @@ emi_paid_ratio = st.slider("EMI Paid Ratio", 0.0, 1.0, 0.5)
 utilization_ratio = st.slider("Utilization Ratio", 0.0, 1.0, 0.5)
 
 current_limit = st.number_input("Current Credit Limit", min_value=10000, max_value=200000)
-credit_score_numeric = st.selectbox("Credit Score Numeric", [0,1,2])
+cibil_score = st.number_input("CIBIL Score", min_value=100, max_value=1000, value=650, help="Enter your CIBIL score (100-1000)")
 
 # Predict Button
 if st.button("Predict"):
-    # Predict credit score
-    input_class = np.array([[age, income, current_loan, credit_history,
-                             emi_paid_ratio, utilization_ratio]])
-    score = model_class.predict(input_class)[0]
+    # Convert CIBIL score to numeric category (0, 1, 2) for the model
+    # 100-400: Poor (0), 401-700: Fair (1), 701-1000: Good/Excellent (2)
+    if cibil_score <= 400:
+        credit_score_numeric = 0
+    elif cibil_score <= 700:
+        credit_score_numeric = 1
+    else:
+        credit_score_numeric = 2
 
-    # Predict new credit limit
+    # Predict new credit limit using CIBIL score and other parameters
     input_limit = np.array([[income, current_limit, credit_score_numeric,
                              utilization_ratio, emi_paid_ratio]])
-    limit = model_limit.predict(input_limit)[0]
+    suggested_limit = model_limit.predict(input_limit)[0]
 
-    st.success(f"Predicted Credit Score: **{score}**")
-    st.info(f"Suggested Credit Limit: **₹{int(limit)}**")
+    st.success(f"Your CIBIL Score: **{cibil_score}**")
+    st.info(f"Suggested Credit Limit: **₹{int(suggested_limit)}**")
